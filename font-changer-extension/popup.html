@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FontCraft</title>
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --surface: #1a1927;
+      --border: #2a2840;
+      --accent: #ff6b35;
+      --accent2: #a78bfa;
+      --text: #fffffe;
+      --muted: #6b6a80;
+      --card: #1e1d2e;
+      --card-hover: #262540;
+      --active-bg: rgba(255,107,53,0.1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      width: 420px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { display:flex; align-items:center; gap:9px; }
+    .logo-icon {
+      width:30px; height:30px;
+      background: linear-gradient(135deg, #ff6b35, #a78bfa);
+      border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:17px; font-weight:900; color:#fff; font-family:Georgia,serif;
+    }
+    .logo-text { font-size:16px; font-weight:700; letter-spacing:-.5px; }
+    .logo-sub { font-size:10px; color:var(--muted); margin-top:1px; }
+    .toggle-wrap { display:flex; align-items:center; gap:6px; }
+    .toggle-lbl { font-size:11px; color:var(--muted); font-weight:600; }
+    .toggle { position:relative; width:36px; height:20px; cursor:pointer; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background:var(--border); border-radius:20px; transition:.2s; }
+    .slider::before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+    input:checked + .slider { background:var(--accent); }
+    input:checked + .slider::before { transform:translateX(16px); }
+
+    .preview-wrap { padding:12px 16px 0; }
+    .preview-box {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:10px; padding:14px 16px; min-height:64px;
+      display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
+    }
+    .preview-box::after {
+      content:''; position:absolute; top:-30px; right:-30px;
+      width:100px; height:100px;
+      background:radial-gradient(circle,rgba(167,139,250,.1) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    #previewText {
+      font-size:22px; text-align:center; line-height:1.3;
+      transition:font-family .25s ease; color:var(--text); word-break:break-word;
+    }
+    .preview-meta {
+      display:flex; justify-content:space-between; margin-top:5px; padding:0 2px;
+    }
+    .preview-font-name { font-size:10px; color:var(--accent); font-weight:700; letter-spacing:.5px; }
+    .preview-category { font-size:10px; color:var(--muted); }
+
+    .search-wrap { padding:10px 16px 0; }
+    .search-input {
+      width:100%; background:var(--card); border:1px solid var(--border);
+      border-radius:8px; padding:8px 12px 8px 32px; color:var(--text);
+      font-size:12px; outline:none; transition:border .15s;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6a80' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:10px center;
+    }
+    .search-input:focus { border-color:var(--accent2); }
+    .search-input::placeholder { color:var(--muted); }
+
+    .tabs-wrap { padding:10px 16px 0; overflow-x:auto; }
+    .tabs-wrap::-webkit-scrollbar { height:3px; }
+    .tabs-wrap::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+    .tabs { display:flex; gap:5px; white-space:nowrap; }
+    .tab {
+      padding:5px 11px; border-radius:20px; border:1px solid var(--border);
+      background:var(--card); color:var(--muted); font-size:11px; font-weight:600;
+      cursor:pointer; transition:all .15s; white-space:nowrap;
+    }
+    .tab:hover { border-color:var(--accent2); color:var(--text); }
+    .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .tab .cnt { font-size:9px; opacity:.7; margin-left:2px; }
+
+    .font-list-wrap { padding:8px 16px; height:218px; overflow-y:auto; }
+    .font-list-wrap::-webkit-scrollbar { width:4px; }
+    .font-list-wrap::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+    .font-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    .font-card {
+      background:var(--card); border:1.5px solid var(--border);
+      border-radius:8px; padding:9px 10px; cursor:pointer; transition:all .12s;
+    }
+    .font-card:hover { border-color:var(--accent2); background:var(--card-hover); }
+    .font-card.active { border-color:var(--accent); background:var(--active-bg); }
+    .fc-label { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:4px; }
+    .font-card.active .fc-label { color:var(--accent); }
+    .fc-sample { font-size:15px; color:var(--text); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .no-results { text-align:center; color:var(--muted); padding:40px 0; font-size:12px; grid-column:1/-1; }
+
+    .controls { padding:12px 16px 14px; border-top:1px solid var(--border); }
+    .control-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .control-lbl { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); min-width:44px; }
+    input[type=range] { flex:1; -webkit-appearance:none; height:4px; background:var(--border); border-radius:4px; outline:none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; }
+    .range-val { font-size:11px; font-weight:700; color:var(--accent); min-width:34px; text-align:right; }
+    .btn-row { display:flex; gap:8px; }
+    .apply-btn {
+      flex:1; padding:10px; background:linear-gradient(135deg,#ff6b35,#ff8c5a);
+      border:none; border-radius:9px; color:#fff; font-weight:700; font-size:13px;
+      cursor:pointer; transition:all .2s;
+    }
+    .apply-btn:hover { filter:brightness(1.1); }
+    .apply-btn:active { transform:scale(.98); }
+    .apply-btn.success { background:linear-gradient(135deg,#34d399,#10b981); }
+    .reset-btn {
+      padding:10px 14px; background:transparent; border:1px solid var(--border);
+      border-radius:9px; color:var(--muted); font-size:12px; cursor:pointer; transition:all .15s;
+    }
+    .reset-btn:hover { border-color:var(--muted); color:var(--text); }
+
+    .footer {
+      padding:7px 16px; background:var(--surface); border-top:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .footer-info { font-size:10px; color:var(--muted); }
+    .footer-info span { color:var(--accent2); font-weight:600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">F</div>
+    <div>
+      <div class="logo-text">FontCraft</div>
+      <div class="logo-sub">100+ Fonts</div>
+    </div>
+  </div>
+  <div class="toggle-wrap">
+    <span class="toggle-lbl">Enable</span>
+    <label class="toggle">
+      <input type="checkbox" id="enableToggle" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+</header>
+
+<div class="preview-wrap">
+  <div class="preview-box">
+    <div id="previewText">The quick brown fox jumps</div>
+  </div>
+  <div class="preview-meta">
+    <span class="preview-font-name" id="previewName">—</span>
+    <span class="preview-category" id="previewCat"></span>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input class="search-input" type="text" id="searchInput" placeholder="Search 100+ fonts…">
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="font-list-wrap">
+  <div class="font-grid" id="fontGrid"></div>
+</div>
+
+<div class="controls">
+  <div class="control-row">
+    <span class="control-lbl">Size</span>
+    <input type="range" id="sizeSlider" min="70" max="140" value="100" step="5">
+    <span class="range-val" id="sizeVal">100%</span>
+  </div>
+  <div class="btn-row">
+    <button class="apply-btn" id="applyBtn">Apply to This Tab</button>
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="footer-info"><span id="visibleCount">0</span> fonts shown</span>
+  <span class="footer-info"><span>104</span> fonts · 8 categories</span>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

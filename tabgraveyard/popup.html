@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tab Graveyard</title>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --stone: #1c1c1e;
+      --stone2: #252528;
+      --stone3: #2e2e33;
+      --moss: #3a4a35;
+      --moss-light: #4d6645;
+      --fog: #8a9a85;
+      --bone: #d4cfc4;
+      --parchment: #ede8dc;
+      --rust: #8b3a2a;
+      --gold: #c9a84c;
+      --gold-dim: #9a7a35;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 420px;
+      min-height: 560px;
+      max-height: 640px;
+      background: var(--stone);
+      color: var(--bone);
+      font-family: 'Crimson Pro', serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.6;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(180deg, #111113 0%, var(--stone) 100%);
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #333;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: '☽ ✦ ☾';
+      position: absolute;
+      bottom: -2px; right: 14px;
+      font-size: 10px;
+      color: #333;
+      letter-spacing: 4px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-skull {
+      font-size: 22px;
+      filter: grayscale(0.3);
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.6; }
+      97% { opacity: 1; }
+      98% { opacity: 0.7; }
+    }
+
+    .logo-title {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 22px;
+      color: var(--parchment);
+      letter-spacing: 1px;
+      text-shadow: 0 0 20px rgba(201,168,76,0.3);
+    }
+
+    .tab-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--fog);
+      background: var(--stone2);
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    .tab-count span {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* ── Bury form ── */
+    .bury-zone {
+      padding: 14px 18px;
+      background: var(--stone2);
+      border-bottom: 1px solid #333;
+      flex-shrink: 0;
+    }
+
+    .bury-zone-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--fog);
+      margin-bottom: 10px;
+    }
+
+    .current-tab-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--stone3);
+      border-radius: 6px;
+      border: 1px solid #333;
+    }
+
+    .tab-favicon {
+      width: 16px; height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background: #333;
+    }
+
+    .tab-title-preview {
+      font-size: 13px;
+      color: var(--bone);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      font-style: italic;
+    }
+
+    .note-input {
+      width: 100%;
+      background: var(--stone3);
+      border: 1px solid #3a3a40;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--parchment);
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+      height: 52px;
+      transition: border-color 0.2s;
+      line-height: 1.5;
+    }
+
+    .note-input::placeholder { color: #555; font-style: italic; }
+    .note-input:focus { border-color: var(--moss-light); }
+
+    .bury-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-bury {
+      flex: 1;
+      background: linear-gradient(135deg, var(--moss), var(--moss-light));
+      border: 1px solid var(--moss-light);
+      border-radius: 6px;
+      color: var(--parchment);
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-bury:hover {
+      background: linear-gradient(135deg, var(--moss-light), #5d7a55);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(58, 74, 53, 0.5);
+    }
+
+    .btn-bury:active { transform: translateY(0); }
+
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: var(--fog);
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover { border-color: #555; color: var(--bone); }
+
+    /* ── Search ── */
+    .search-bar {
+      padding: 10px 18px;
+      background: var(--stone);
+      border-bottom: 1px solid #2a2a2f;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-icon { color: var(--fog); font-size: 13px; }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--parchment);
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+    }
+
+    .search-input::placeholder { color: #444; font-style: italic; }
+
+    .sort-btn {
+      background: transparent;
+      border: 1px solid #333;
+      border-radius: 4px;
+      color: var(--fog);
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .sort-btn:hover { border-color: #555; color: var(--bone); }
+
+    /* ── Graveyard list ── */
+    .graveyard {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+
+    .graveyard::-webkit-scrollbar { width: 4px; }
+    .graveyard::-webkit-scrollbar-track { background: transparent; }
+    .graveyard::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 180px;
+      gap: 12px;
+      color: #444;
+    }
+
+    .empty-skull { font-size: 36px; opacity: 0.3; }
+
+    .empty-text {
+      font-style: italic;
+      font-size: 14px;
+      color: #555;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Tombstone card */
+    .tombstone {
+      background: var(--stone2);
+      border: 1px solid #2e2e33;
+      border-radius: 10px;
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      position: relative;
+      transition: border-color 0.2s, transform 0.15s;
+      animation: rise 0.3s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+      opacity: 0;
+      cursor: default;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tombstone:hover {
+      border-color: var(--moss);
+      transform: translateY(-1px);
+    }
+
+    .tombstone-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 7px;
+    }
+
+    .tombstone-favicon {
+      width: 16px; height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #333;
+    }
+
+    .tombstone-info { flex: 1; min-width: 0; }
+
+    .tombstone-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .tombstone-url {
+      font-size: 11px;
+      color: #555;
+      font-family: 'DM Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tombstone-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      background: var(--stone3);
+      border: 1px solid #333;
+      border-radius: 5px;
+      color: var(--fog);
+      font-size: 13px;
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .action-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+    .action-btn.delete:hover { border-color: var(--rust); color: #e05a45; }
+
+    .tombstone-note {
+      font-size: 13px;
+      color: var(--fog);
+      font-style: italic;
+      line-height: 1.45;
+      padding: 6px 8px;
+      background: var(--stone3);
+      border-left: 2px solid var(--moss);
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 7px;
+    }
+
+    .tombstone-note::before {
+      content: '" ';
+      color: var(--moss-light);
+    }
+
+    .tombstone-note::after {
+      content: ' "';
+      color: var(--moss-light);
+    }
+
+    .tombstone-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #484848;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .tombstone-date { }
+
+    .tombstone-rip {
+      color: #3a3a40;
+      letter-spacing: 1px;
+    }
+
+    /* Tag/category pills */
+    .tombstone-domain {
+      display: inline-flex;
+      align-items: center;
+      background: var(--stone3);
+      border: 1px solid #333;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 10px;
+      color: #555;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      padding: 8px 18px;
+      border-top: 1px solid #222;
+      background: #111113;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .stats-text {
+      font-size: 11px;
+      color: #444;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .btn-clear-all {
+      background: transparent;
+      border: none;
+      color: #444;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 2px 0;
+    }
+
+    .btn-clear-all:hover { color: var(--rust); }
+
+    /* Highlight for search */
+    mark {
+      background: rgba(201, 168, 76, 0.25);
+      color: var(--gold);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    /* Bury animation on button */
+    .burying {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 40px 20px;
+      color: #444;
+      font-style: italic;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo">
+        <span class="logo-skull">🪦</span>
+        <span class="logo-title">Tab Graveyard</span>
+      </div>
+      <div class="tab-count">
+        <span id="buriedCount">0</span> buried
+      </div>
+    </div>
+  </div>
+
+  <!-- Bury current tab form -->
+  <div class="bury-zone">
+    <div class="bury-zone-title">⚰ Bury current tab</div>
+    <div class="current-tab-preview">
+      <img class="tab-favicon" id="currentFavicon" src="" alt=""/>
+      <div class="tab-title-preview" id="currentTitle">Loading…</div>
+    </div>
+    <textarea
+      class="note-input"
+      id="noteInput"
+      placeholder="Why are you saving this? (e.g. 'research on sleep schedules', 'recipe for later'…)"
+      maxlength="200"
+    ></textarea>
+    <div class="bury-actions">
+      <button class="btn-bury" id="buryBtn">🪦 Bury this tab</button>
+      <button class="btn-cancel" id="cancelBtn">Keep open</button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search the graveyard…"/>
+    <button class="sort-btn" id="sortBtn">newest ↓</button>
+  </div>
+
+  <!-- Graveyard list -->
+  <div class="graveyard" id="graveyard">
+    <div class="empty-state">
+      <div class="empty-skull">🪦</div>
+      <div class="empty-text">The graveyard is empty.<br/>Bury your first tab above.</div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stats-text" id="statsText">0 tabs at rest</div>
+    <button class="btn-clear-all" id="clearAllBtn">clear all graves</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
